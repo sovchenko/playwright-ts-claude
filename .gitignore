@@ -1,0 +1,8 @@
+node_modules/
+test-results/
+playwright-report/
+blob-report/
+.env
+allure-results/
+allure-report/
+allure-history.jsonl
