@@ -9,7 +9,7 @@ export class CategorySidebar extends BaseComponent {
   }
 
   categoryToggle(category: Category): Locator {
-    return this.root.getByRole('link', { name: category });
+    return this.root.locator(`a[href="#${category}"]`);
   }
 
   subCategoryLink(category: Category, subCategory: string): Locator {

@@ -65,3 +65,15 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           echo "Allure report: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/weekly-${{ matrix.env }}/" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Email test summary
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/send-summary
+        with:
+          environment: ${{ matrix.env }}
+          report-url: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/weekly-${{ matrix.env }}/
+          smtp-server: ${{ secrets.SMTP_SERVER }}
+          smtp-port: ${{ secrets.SMTP_PORT }}
+          smtp-username: ${{ secrets.SMTP_USERNAME }}
+          smtp-password: ${{ secrets.SMTP_PASSWORD }}
+          mail-to: ${{ secrets.MAIL_TO }}

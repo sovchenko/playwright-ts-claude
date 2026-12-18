@@ -11,6 +11,8 @@ export class HeaderNav extends BaseComponent {
   readonly apiTestingLink: Locator;
   readonly videoTutorialsLink: Locator;
   readonly contactUsLink: Locator;
+  readonly logoutLink: Locator;
+  readonly deleteAccountLink: Locator;
 
   constructor(page: Page) {
     super(page.locator('#header'));
@@ -23,5 +25,11 @@ export class HeaderNav extends BaseComponent {
     this.apiTestingLink = this.root.getByRole('link', { name: 'API Testing' });
     this.videoTutorialsLink = this.root.getByRole('link', { name: 'Video Tutorials' });
     this.contactUsLink = this.root.getByRole('link', { name: 'Contact us' });
+    this.logoutLink = this.root.getByRole('link', { name: 'Logout' });
+    this.deleteAccountLink = this.root.getByRole('link', { name: 'Delete Account' });
+  }
+
+  loggedInAs(name: string): Locator {
+    return this.root.getByText(`Logged in as ${name}`);
   }
 }
