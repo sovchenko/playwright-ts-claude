@@ -1,0 +1,34 @@
+name: Send test summary email
+description: Builds an HTML summary from Playwright results and emails it.
+inputs:
+  environment: { description: Environment under test, required: true }
+  report-url: { description: Allure report URL, required: true }
+  smtp-server: { required: true }
+  smtp-port: { required: true }
+  smtp-username: { required: true }
+  smtp-password: { required: true }
+  mail-to: { required: true }
+runs:
+  using: composite
+  steps:
+    - name: Build summary
+      id: summary
+      shell: bash
+      env:
+        TEST_ENV: ${{ inputs.environment }}
+        REPORT_URL: ${{ inputs.report-url }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: node scripts/email-summary.mjs
+
+    - name: Send email
+      uses: dawidd6/action-send-mail@v3
+      with:
+        server_address: ${{ inputs.smtp-server }}
+        server_port: ${{ inputs.smtp-port }}
+        username: ${{ inputs.smtp-username }}
+        password: ${{ inputs.smtp-password }}
+        secure: ${{ inputs.smtp-port == '465' }}
+        subject: ${{ steps.summary.outputs.subject }}
+        to: ${{ inputs.mail-to }}
+        from: Playwright CI <${{ inputs.smtp-username }}>
+        html_body: file://email-summary.html

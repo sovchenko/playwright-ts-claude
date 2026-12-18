@@ -91,3 +91,15 @@ jobs:
         if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
         run: |
           echo "Allure report: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/pr-${{ github.event.pull_request.number }}/" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Email test summary
+        if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
+        uses: ./.github/actions/send-summary
+        with:
+          environment: uat
+          report-url: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/pr-${{ github.event.pull_request.number }}/
+          smtp-server: ${{ secrets.SMTP_SERVER }}
+          smtp-port: ${{ secrets.SMTP_PORT }}
+          smtp-username: ${{ secrets.SMTP_USERNAME }}
+          smtp-password: ${{ secrets.SMTP_PASSWORD }}
+          mail-to: ${{ secrets.MAIL_TO }}

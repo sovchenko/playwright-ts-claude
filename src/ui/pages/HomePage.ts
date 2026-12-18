@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { BasePage } from './BasePage.js';
 import {
   BrandsSidebar,
@@ -22,6 +22,7 @@ export class HomePage extends BasePage {
   readonly recommendedItems: RecommendedItems;
   readonly cartModal: CartModal;
   readonly footer: SubscriptionFooter;
+  readonly scrollUpArrow: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -33,6 +34,7 @@ export class HomePage extends BasePage {
     this.recommendedItems = new RecommendedItems(page);
     this.cartModal = new CartModal(page);
     this.footer = new SubscriptionFooter(page);
+    this.scrollUpArrow = page.locator('#scrollUp');
   }
 
   async addFeaturedProductToCart(name: string): Promise<void> {
