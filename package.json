@@ -1,12 +1,11 @@
 {
   "name": "playwright-ts-claude",
   "version": "1.0.0",
-  "description": "Test automation: Playwright, TypeScript, got, mssql",
+  "description": "Test automation: Playwright, TypeScript, got",
   "scripts": {
     "test": "playwright test",
     "test:ui": "playwright test --project=ui",
     "test:api": "playwright test --project=api",
-    "test:db": "playwright test --project=db",
     "test:uat": "TEST_ENV=uat playwright test",
     "test:preprod": "TEST_ENV=preprod playwright test",
     "report": "allure generate allure-results --clean && allure open",
@@ -21,7 +20,6 @@
   "type": "module",
   "devDependencies": {
     "@playwright/test": "^1.66.1",
-    "@types/mssql": "^12.3.2",
     "@types/node": "^26.6.12",
     "allure": "^3.34.1",
     "allure-playwright": "^3.16.0",
@@ -29,7 +27,6 @@
     "typescript": "^7.1.2"
   },
   "dependencies": {
-    "got": "^16.3.2",
-    "mssql": "^12.8.9"
+    "got": "^16.3.2"
   }
 }

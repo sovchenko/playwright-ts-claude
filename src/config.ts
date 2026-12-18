@@ -18,13 +18,4 @@ export const config = {
   env: testEnv,
   baseUrl: process.env.BASE_URL ?? 'https://playwright.dev',
   apiBaseUrl: process.env.API_BASE_URL ?? 'https://jsonplaceholder.typicode.com',
-  db: {
-    server: process.env.DB_SERVER ?? 'localhost',
-    port: Number(process.env.DB_PORT ?? 1433),
-    database: process.env.DB_NAME ?? 'master',
-    user: process.env.DB_USER ?? 'sa',
-    password: process.env.DB_PASSWORD ?? '',
-    encrypt: process.env.DB_ENCRYPT === 'true',
-    trustServerCertificate: process.env.DB_TRUST_CERT !== 'false',
-  },
 };

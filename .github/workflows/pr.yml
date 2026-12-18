@@ -8,30 +8,19 @@ concurrency:
   group: pr-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
+permissions:
+  contents: write # publish the Allure report to the gh-pages branch
+
 jobs:
   affected-tests:
     # Make this job's name ("affected-tests") a required status check on main.
     name: affected-tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
     env:
       TEST_ENV: uat
-      # The db tests run against the SQL Server service container below.
-      DB_SERVER: localhost
-      DB_PORT: '1433'
-      DB_NAME: master
-      DB_USER: sa
-      DB_PASSWORD: Passw0rd!Ci-only
-      DB_ENCRYPT: 'false'
-      DB_TRUST_CERT: 'true'
-    services:
-      mssql:
-        image: mcr.microsoft.com/mssql/server:2022-latest
-        env:
-          ACCEPT_EULA: 'Y'
-          MSSQL_SA_PASSWORD: Passw0rd!Ci-only
-        ports:
-          - 1433:1433
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,11 +33,12 @@ jobs:
 
       - run: npm ci
       - run: npm run typecheck
-      - run: npx playwright install --with-deps chromium
 
       - name: Decide test scope
         id: scope
         run: |
+          # The checkout is owned by a different user inside the container.
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           base="origin/${{ github.base_ref }}"
           changed=$(git diff --name-only "$base"...HEAD)
           echo "$changed"
@@ -60,7 +50,7 @@ jobs:
           fi
 
       # Runs every new or modified spec, plus every spec that (transitively) imports a
-      # modified file: page objects, components, API/DB clients, config, helpers.
+      # modified file: page objects, components, API clients, config, helpers.
       - name: Run affected tests
         run: |
           if [ "${{ steps.scope.outputs.mode }}" = "all" ]; then
@@ -75,3 +65,29 @@ jobs:
           name: allure-results-pr
           path: allure-results/
           retention-days: 14
+
+      - name: Generate Allure report
+        if: ${{ !cancelled() }}
+        run: npx allure generate allure-results --clean
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: allure-report-pr
+          path: allure-report/
+          retention-days: 14
+
+      # Publishes to the gh-pages branch, one folder per run type, so earlier reports are kept.
+      - name: Publish report to GitHub Pages
+        if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: allure-report
+          destination_dir: pr-${{ github.event.pull_request.number }}
+          keep_files: true
+
+      - name: Report link
+        if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          echo "Allure report: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/pr-${{ github.event.pull_request.number }}/" >> "$GITHUB_STEP_SUMMARY"
