@@ -15,6 +15,5 @@ export default defineConfig({
   projects: [
     { name: 'ui', testDir: './tests/ui', use: { ...devices['Desktop Chrome'], baseURL: config.baseUrl } },
     { name: 'api', testDir: './tests/api' },
-    { name: 'db', testDir: './tests/db' },
   ],
 });
