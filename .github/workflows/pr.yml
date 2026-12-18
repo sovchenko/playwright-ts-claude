@@ -77,27 +77,27 @@ jobs:
           path: allure-report/
           retention-days: 14
 
-      # Publishes to the gh-pages branch, one folder per run type, so earlier reports are kept.
+      # Publishes to the gh-pages branch in a unique folder per run, so the link is never served from a stale cache.
       - name: Publish report to GitHub Pages
         if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: allure-report
-          destination_dir: pr-${{ github.event.pull_request.number }}
+          destination_dir: pr-${{ github.event.pull_request.number }}/${{ github.run_id }}-${{ github.run_attempt }}
           keep_files: true
 
       - name: Report link
         if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
         run: |
-          echo "Allure report: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/pr-${{ github.event.pull_request.number }}/" >> "$GITHUB_STEP_SUMMARY"
+          echo "Allure report: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/pr-${{ github.event.pull_request.number }}/${{ github.run_id }}-${{ github.run_attempt }}/" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Email test summary
         if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
         uses: ./.github/actions/send-summary
         with:
           environment: uat
-          report-url: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/pr-${{ github.event.pull_request.number }}/
+          report-url: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/pr-${{ github.event.pull_request.number }}/${{ github.run_id }}-${{ github.run_attempt }}/
           smtp-server: ${{ secrets.SMTP_SERVER }}
           smtp-port: ${{ secrets.SMTP_PORT }}
           smtp-username: ${{ secrets.SMTP_USERNAME }}
